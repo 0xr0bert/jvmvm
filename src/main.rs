@@ -1,20 +1,18 @@
-use crate::models::Version;
+use std::env;
 
+use crate::install::{get_version, install_version};
+
+mod install;
 mod models;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>>{
-    let request_url = format!(
-        "http://127.0.0.1:8000/versions/{candidate}/{vendor}",
-        candidate = "jdk",
-        vendor = "ms"
-    );
+    let resp = get_version("jdk", "ms", "21.0.8").await?;
+    install_version(&resp).await?;
 
-    let resp = reqwest::get(request_url)
-        .await?
-        .json::<Vec<Version>>()
-        .await?;
+    unsafe {
+        env::set_var("JAVA_HOME_TST", "TST");
+    }
 
-    println!("{resp:#?}");
     Ok(())
 }
