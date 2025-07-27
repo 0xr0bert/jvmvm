@@ -1,0 +1,14 @@
+image: alpine/latest
+packages:
+  - curl
+sources:
+  - https://git.sr.ht/~ragreener1/jvmvm
+tasks:
+  - setup-rust: |
+      curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+  - build: |
+      . "$HOME/.cargo/env"
+      cd jvmvm
+      cargo build --release
+artifacts:
+  - jvmvm/target/release/jvmvm
