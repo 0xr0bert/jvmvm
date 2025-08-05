@@ -1,0 +1,12 @@
+[package]
+name = "jvmvm-api"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+warp = "0.3.7"
+tokio = { version = "1.47.0", features = ["full"] }
+serde = { version = "1.0.219", features = ["derive"] }
+diesel = { version = "2.2.0", features = ["sqlite", "returning_clauses_for_sqlite_3_35"] }
+dotenvy = "0.15"
+libsqlite3-sys = { version = "0.35.0", features = ["bundled"] }

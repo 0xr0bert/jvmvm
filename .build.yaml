@@ -14,3 +14,4 @@ tasks:
       cargo build --release
 artifacts:
   - jvmvm/target/release/jvmvm
+  - jvmvm/target/release/jvmvm-api
