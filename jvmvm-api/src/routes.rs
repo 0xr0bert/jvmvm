@@ -23,7 +23,7 @@ fn get_all_versions() -> impl Filter<Extract = impl warp::Reply, Error = warp::R
 }
 
 fn get_version() -> impl Filter<Extract = impl warp::Reply, Error = warp::Rejection> + Clone {
-    warp::path!("version" / String / String / String)
+    warp::path!("version" / String / String / String / String)
         .and(warp::get())
         .and_then(handlers::get_version)
 }

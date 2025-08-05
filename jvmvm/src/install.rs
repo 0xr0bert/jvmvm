@@ -8,6 +8,7 @@ use sha2::{Sha256, Digest};
 use tar::Archive;
 use std::fs::File;
 use std::cmp::min;
+use std::fmt::Formatter;
 use std::io::Write;
 use std::io::Read;
 
@@ -24,9 +25,31 @@ impl std::fmt::Display for Sha256SumNotMatch {
 
 impl std::error::Error for Sha256SumNotMatch {}
 
-pub async fn get_version(candidate: &str, vendor: &str, version: &str) -> Result<Version, reqwest::Error> {
+#[derive(Debug)]
+pub struct UnsupportedOS;
+
+impl std::fmt::Display for UnsupportedOS {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Unsupported Operating System")
+    }
+}
+
+impl std::error::Error for UnsupportedOS {}
+
+#[derive(Debug)]
+pub struct UnsupportedArchitecture;
+
+impl std::fmt::Display for UnsupportedArchitecture {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Unsupported Architecture")
+    }
+}
+
+impl std::error::Error for UnsupportedArchitecture {}
+
+pub async fn get_version(candidate: &str, vendor: &str, platform: &str, version: &str) -> Result<Version, reqwest::Error> {
     let request_url = format!(
-        "http://127.0.0.1:8000/version/{candidate}/{vendor}/{version}"
+        "http://127.0.0.1:8000/version/{candidate}/{vendor}/{platform}/{version}"
     );
 
     reqwest::get(request_url)
@@ -140,4 +163,28 @@ fn compute_sha256_hash_of_file(path: &Path) -> Result<String, std::io::Error> {
     }
 
     Ok(format!("{:x}", hasher.finalize()))
+}
+
+
+pub fn get_os() -> Result<String, Box<dyn std::error::Error>> {
+    #[cfg(target_os = "windows")]
+    return Ok("windows".to_string());
+
+    #[cfg(target_os = "macos")]
+    return Ok("macos".to_string());
+
+    #[cfg(target_os = "linux")]
+    return Ok("linux".to_string());
+
+    return Err(UnsupportedOS.into());
+}
+
+pub fn get_arch() -> Result<String, Box<dyn std::error::Error>> {
+    #[cfg(target_arch = "x86_64")]
+    return Ok("x86_64".to_string());
+
+    #[cfg(target_arch = "aarch64")]
+    return Ok("aarch64".to_string());
+
+    return Err(UnsupportedArchitecture.into());
 }

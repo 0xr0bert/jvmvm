@@ -29,13 +29,13 @@ pub async fn get_all_versions() -> Result<impl warp::Reply, warp::Rejection> {
     }
 }
 
-pub async fn get_version(candidate_arg: String, vendor_arg: String, version_arg: String) -> Result<impl warp::Reply, warp::Rejection> {
+pub async fn get_version(candidate_arg: String, vendor_arg: String, platform_arg: String, version_arg: String) -> Result<impl warp::Reply, warp::Rejection> {
     let conn = &mut establish_connection();
     match versions
-        .filter(candidate.eq(candidate_arg).and(vendor.eq(vendor_arg).and(version.eq(version_arg))))
+        .filter(candidate.eq(candidate_arg).and(vendor.eq(vendor_arg).and(platform.eq(platform_arg)).and(version.eq(version_arg))))
         .first::<Version>(conn) {
             Ok(data) => Ok(warp::reply::json(&data)),
-            Err(err) if err == diesel::NotFound => Err(warp::reject::not_found()),
+            Err(diesel::NotFound) => Err(warp::reject::not_found()),
             Err(err) => Err(warp::reject::custom(UnexpectedError {err}))
         }
 }
