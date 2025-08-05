@@ -117,7 +117,7 @@ fn extract_tar_gz(path: &Path, out_path: &Path) -> Result<(), std::io::Error> {
         comps.next();
         let stripped = comps.as_path();
 
-        if !stripped.as_os_str().is_empty() && stripped != Path::new(".") {
+        if !stripped.as_os_str().is_empty() && stripped != Path::new("../..") {
             let out_path_joined = out_path.join(stripped);
             if let Some(parent) = out_path_joined.parent() {
                 std::fs::create_dir_all(parent)?;
