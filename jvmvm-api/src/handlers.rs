@@ -21,9 +21,16 @@ pub async fn get_versions(candidate_arg: String, vendor_arg: String) -> Result<i
         }
 }
 
-pub async fn get_all_versions() -> Result<impl warp::Reply, warp::Rejection> {
+pub async fn get_all_versions(all: bool) -> Result<impl warp::Reply, warp::Rejection> {
     let conn = &mut establish_connection();
-    match versions.load::<Version>(conn) {
+    match if all {
+        versions
+            .load::<Version>(conn)
+    } else {
+        versions
+            .filter(visible.eq(true))
+            .load::<Version>(conn)
+    } {
         Ok(data) => Ok(warp::reply::json(&data)),
         Err(err) => Err(warp::reject::custom(UnexpectedError {err}))
     }

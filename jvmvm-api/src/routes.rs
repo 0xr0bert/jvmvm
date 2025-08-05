@@ -1,4 +1,5 @@
-use warp::{reject::Rejection, reply, Filter, http::StatusCode};
+use serde::Deserialize;
+use warp::{reject::Rejection, reply, Filter, http::StatusCode, query};
 
 use crate::handlers::{self, UnexpectedError};
 
@@ -16,10 +17,16 @@ fn get_versions() -> impl Filter<Extract = impl warp::Reply, Error = warp::Rejec
         .and_then(handlers::get_versions)
 }
 
+#[derive(Deserialize)]
+struct VersionsQuery {
+    all: Option<bool>
+}
+
 fn get_all_versions() -> impl Filter<Extract = impl warp::Reply, Error = warp::Rejection> + Clone {
     warp::path!("versions")
+        .and(query::<VersionsQuery>())
         .and(warp::get())
-        .and_then(handlers::get_all_versions)
+        .and_then(|query: VersionsQuery| handlers::get_all_versions(query.all.unwrap_or(false)))
 }
 
 fn get_version() -> impl Filter<Extract = impl warp::Reply, Error = warp::Rejection> + Clone {
