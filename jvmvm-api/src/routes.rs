@@ -19,14 +19,18 @@ fn get_versions() -> impl Filter<Extract = impl warp::Reply, Error = warp::Rejec
 
 #[derive(Deserialize)]
 struct VersionsQuery {
-    all: Option<bool>
+    all: Option<bool>,
+    platform: Option<String>
 }
 
 fn get_all_versions() -> impl Filter<Extract = impl warp::Reply, Error = warp::Rejection> + Clone {
     warp::path!("versions")
         .and(query::<VersionsQuery>())
         .and(warp::get())
-        .and_then(|query: VersionsQuery| handlers::get_all_versions(query.all.unwrap_or(false)))
+        .and_then(async |query: VersionsQuery| handlers::get_all_versions(
+            query.all.unwrap_or(false),
+            &query.platform
+        ).await)
 }
 
 fn get_version() -> impl Filter<Extract = impl warp::Reply, Error = warp::Rejection> + Clone {
