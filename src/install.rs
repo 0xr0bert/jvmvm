@@ -1,8 +1,11 @@
-use std::{env::{home_dir, temp_dir}, fs, path::Path};
+use std::{env::{home_dir, temp_dir}, fs, io::ErrorKind, path::{Path, PathBuf}};
 
+use colored::Colorize;
+use flate2::read::GzDecoder;
 use futures_util::StreamExt;
 use indicatif::{ProgressBar, ProgressStyle};
 use sha2::{Sha256, Digest};
+use tar::Archive;
 use std::fs::File;
 use std::cmp::min;
 use std::io::Write;
@@ -15,7 +18,7 @@ pub struct Sha256SumNotMatch;
 
 impl std::fmt::Display for Sha256SumNotMatch {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!()
+        f.write_str("SHA256 checksum did not match")
     }
 }
 
@@ -47,12 +50,7 @@ pub async fn install_version(version: &Version) -> Result<(), Box<dyn std::error
     );
     pb.set_message(format!("Downloading {}", &version.url));
 
-    let mut path = home_dir().expect("Could not find home directory");
-    path.push(".jvmvm");
-    path.push(&version.candidate);
-    path.push(&version.vendor);
-    path.push(&version.version);
-    fs::create_dir_all(&path)?;
+    let path = create_install_dir(version)?;
 
     let mut tmpdir = temp_dir();
     tmpdir.push(format!(
@@ -76,13 +74,59 @@ pub async fn install_version(version: &Version) -> Result<(), Box<dyn std::error
 
     pb.finish_with_message(format!("Downloaded {}", &version.url));
 
+    println!(
+        "{}",
+        "Verifying sha256sum".bold()
+    );
+
     let hash = compute_sha256_hash_of_file(&tmpdir)?;
     
-    if version.sha256sum.is_some() && &hash == version.sha256sum.as_ref().unwrap() {
+    if version.sha256sum.is_some() && &hash != version.sha256sum.as_ref().unwrap() {
         Err(Box::new(Sha256SumNotMatch {}))
     } else {
+        println!(
+            "{}",
+            "sha256sum OK".green()
+        );
+        println!("{}", "Installing...".bold());
+        extract_tar_gz(&tmpdir, &path)?;
+        println!("{}", "Installed".green());
         Ok(())
     }
+}
+
+fn create_install_dir(version: &Version) -> Result<PathBuf, std::io::Error> {
+    let mut path = home_dir().ok_or(std::io::Error::new(ErrorKind::NotFound, "Not able to find home directory"))?;
+    path.push(".jvmvm");
+    path.push(&version.candidate);
+    path.push(&version.vendor);
+    path.push(&version.version);
+    fs::create_dir_all(&path)?;
+    Ok(path)
+}
+
+fn extract_tar_gz(path: &Path, out_path: &Path) -> Result<(), std::io::Error> {
+    let tar_gz = File::open(path)?;
+    let tar = GzDecoder::new(tar_gz);
+    let mut archive = Archive::new(tar);
+
+    for entry in archive.entries()? {
+        let mut entry = entry?;
+        let path = entry.path()?;
+        let mut comps = path.components();
+        comps.next();
+        let stripped = comps.as_path();
+
+        if !stripped.as_os_str().is_empty() && stripped != Path::new(".") {
+            let out_path_joined = out_path.join(stripped);
+            if let Some(parent) = out_path_joined.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            entry.unpack(out_path_joined)?;
+        }
+    }
+
+    Ok(())
 }
 
 fn compute_sha256_hash_of_file(path: &Path) -> Result<String, std::io::Error> {
