@@ -23,6 +23,19 @@ pub async fn get_versions(all: bool, platform: &Option<String>) -> Result<Vec<Ve
 pub async fn print_versions(all: bool) -> Result<(), Box<dyn std::error::Error>> {
     let platform = format!("{}-{}", get_os()?, get_arch()?);
     let versions = get_versions(all, &Some(platform)).await?;
-    println!("{}", serde_json::to_string(&versions).unwrap());
+    if versions.is_empty() {
+        println!("No versions found.");
+    } else {
+        println!("+------------------------------+");
+        println!("| Candidate | Vendor | Version |");
+        println!("|-----------|--------|---------|");
+        versions
+            .into_iter()
+            .for_each(|version| println!(
+                "| {:<9} | {:<6} | {:<7} |",
+                version.candidate, version.vendor, version.version
+            ));
+        println!("+------------------------------+");
+    }
     Ok(())
 }
