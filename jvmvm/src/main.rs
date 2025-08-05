@@ -3,12 +3,14 @@ use clap::Parser;
 use crate::cli::{Cli, Commands};
 use crate::init::output_init;
 use crate::install::{get_arch, get_os, get_version, install_version};
+use crate::list::print_versions;
 use crate::r#use::get_use;
 
 mod install;
 mod r#use;
 mod cli;
 mod init;
+mod list;
 
 fn main() {
     match handle_cli() {
@@ -33,6 +35,9 @@ async fn handle_cli() -> Result<(), Box<dyn std::error::Error>>{
         }
         Commands::Init { shell } => {
             output_init(shell)?
+        }
+        Commands::List { all} => {
+            print_versions(*all).await?
         }
     }
 

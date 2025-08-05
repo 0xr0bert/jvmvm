@@ -24,5 +24,9 @@ pub enum Commands {
     },
     Init {
         shell: Shell
+    },
+    List {
+        #[arg(short, long)]
+        all: bool
     }
 }
