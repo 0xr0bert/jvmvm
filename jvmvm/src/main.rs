@@ -1,19 +1,37 @@
-use std::env;
-
-use crate::{install::{get_version, install_version}, r#use::get_use};
+use std::error::Error;
+use clap::Parser;
+use crate::cli::{Cli, Commands};
+use crate::install::{get_version, install_version};
+use crate::r#use::get_use;
 
 mod install;
 mod models;
 mod r#use;
+mod cli;
+
+fn main() {
+    match handle_cli() {
+        Ok(()) => {}
+        Err(e) => {
+            eprintln!("Failed unexpectedly with error \"{}\"", e)
+        }
+    }
+}
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>>{
-    let resp = get_use("jdk", "ms", "21.0.8")?;
-    // install_version(&resp).await?;
+async fn handle_cli() -> Result<(), Box<dyn std::error::Error>>{
+    let cli = Cli::parse();
 
-    // unsafe {
-    //     env::set_var("JAVA_HOME_TST", "TST");
-    // }
+    match &cli.command {
+        Commands::Use { candidate, vendor, version } => {
+            get_use(candidate, vendor, version)?;
+        }
+        Commands::Install { candidate, vendor, version } => {
+            let resp = get_version(candidate, vendor, version).await?;
+            install_version(&resp).await?;
+        }
+    }
 
     Ok(())
 }
+
