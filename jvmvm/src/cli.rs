@@ -18,7 +18,9 @@ pub enum Commands {
     Install {
         candidate: String,
         vendor: String,
-        version: String
+        version: String,
+        #[arg(short, long)]
+        force: bool
     },
     Init {
         shell: Shell

@@ -27,9 +27,9 @@ async fn handle_cli() -> Result<(), Box<dyn std::error::Error>>{
         Commands::Use { candidate, vendor, version } => {
             get_use(candidate, vendor, version)?;
         }
-        Commands::Install { candidate, vendor, version } => {
+        Commands::Install { candidate, vendor, version, force } => {
             let resp = get_version(candidate, vendor, &format!("{}-{}", get_os()?, get_arch()?), version).await?;
-            install_version(&resp).await?;
+            install_version(&resp, *force).await?;
         }
         Commands::Init { shell } => {
             output_init(shell)?
