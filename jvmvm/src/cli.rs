@@ -1,4 +1,5 @@
 use clap::{Parser, Subcommand};
+use crate::init::Shell;
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
@@ -18,5 +19,8 @@ pub(crate) enum Commands {
         candidate: String,
         vendor: String,
         version: String
+    },
+    Init {
+        shell: Shell
     }
 }

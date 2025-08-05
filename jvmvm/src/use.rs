@@ -1,16 +1,19 @@
 use std::{env::home_dir, io::ErrorKind, path::PathBuf};
-
+use std::path::Path;
 use regex::Regex;
 
 pub fn get_use(candidate: &str, vendor: &str, version: &str) -> Result<(), std::io::Error> {
     let install_dir = get_install_dir(candidate, vendor, version)?;
     let path = env::var("PATH").unwrap_or("".to_string());
-    let current_home = env::var("JVMVM_CURRENT_HOME").unwrap_or("".to_string()) + r"\:?";
+    let current_home = match env::var("JVMVM_CURRENT_HOME") {
+        Ok(home) => Path::new(&home).join("bin").to_str().unwrap().to_string() + r"\:?",
+        Err(_) => "".to_string(),
+    };
     let re = Regex::new(&current_home).unwrap();
     let path_wo_current_home = re.replace_all(&path, "");
     output_use(
-        &format!("{}:{}", install_dir.to_str().unwrap(), path_wo_current_home),
-        install_dir.join("bin").to_str().unwrap(),
+        &format!("{}:{}", install_dir.join("bin").to_str().unwrap(), path_wo_current_home),
+        install_dir.to_str().unwrap(),
         install_dir.to_str().unwrap()
     );
     Ok(())

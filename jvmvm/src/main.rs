@@ -1,6 +1,7 @@
 use std::error::Error;
 use clap::Parser;
 use crate::cli::{Cli, Commands};
+use crate::init::output_init;
 use crate::install::{get_version, install_version};
 use crate::r#use::get_use;
 
@@ -8,6 +9,7 @@ mod install;
 mod models;
 mod r#use;
 mod cli;
+mod init;
 
 fn main() {
     match handle_cli() {
@@ -29,6 +31,9 @@ async fn handle_cli() -> Result<(), Box<dyn std::error::Error>>{
         Commands::Install { candidate, vendor, version } => {
             let resp = get_version(candidate, vendor, version).await?;
             install_version(&resp).await?;
+        }
+        Commands::Init { shell } => {
+            output_init(shell)?
         }
     }
 
