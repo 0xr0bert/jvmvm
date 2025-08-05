@@ -1043,6 +1043,7 @@ dependencies = [
  "flate2",
  "futures-util",
  "indicatif",
+ "jvmvm-api",
  "regex",
  "reqwest",
  "serde",

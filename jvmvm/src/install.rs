@@ -11,7 +11,7 @@ use std::cmp::min;
 use std::io::Write;
 use std::io::Read;
 
-use crate::models::Version;
+use jvmvm_api::models::Version;
 
 #[derive(Debug)]
 pub struct Sha256SumNotMatch;

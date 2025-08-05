@@ -6,7 +6,6 @@ use crate::install::{get_version, install_version};
 use crate::r#use::get_use;
 
 mod install;
-mod models;
 mod r#use;
 mod cli;
 mod init;
