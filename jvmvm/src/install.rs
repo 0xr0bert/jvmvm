@@ -26,10 +26,7 @@ impl std::error::Error for Sha256SumNotMatch {}
 
 pub async fn get_version(candidate: &str, vendor: &str, version: &str) -> Result<Version, reqwest::Error> {
     let request_url = format!(
-        "http://127.0.0.1:8000/version/{candidate}/{vendor}/{version}",
-        candidate = candidate,
-        vendor = vendor,
-        version = version
+        "http://127.0.0.1:8000/version/{candidate}/{vendor}/{version}"
     );
 
     reqwest::get(request_url)

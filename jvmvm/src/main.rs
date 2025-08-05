@@ -13,7 +13,7 @@ fn main() {
     match handle_cli() {
         Ok(()) => {}
         Err(e) => {
-            eprintln!("Failed unexpectedly with error \"{}\"", e)
+            eprintln!("Failed unexpectedly with error \"{e}\"")
         }
     }
 }
