@@ -2,6 +2,13 @@
 name = "jvmvm-api"
 version = "0.1.0"
 edition = "2024"
+authors = ["Robert Greener <dev@greener.sh>"]
+description = "The API for the JVMVM"
+repository = "https://git.sr.ht/~ragreener1/jvmvm"
+license = "BSD-3-clause"
+keywords = ["api", "java"]
+categories = ["web-programming::http-server"]
+exclude = ["data.db"]
 
 [dependencies]
 warp = "0.3.7"
