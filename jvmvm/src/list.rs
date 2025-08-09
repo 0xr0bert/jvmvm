@@ -40,7 +40,7 @@ pub fn get_installed_versions() -> Result<Vec<Version>, Box<dyn std::error::Erro
 
 pub async fn print_versions(all: bool, installed: bool) -> Result<(), Box<dyn std::error::Error>> {
     let platform = format!("{}-{}", get_os()?, get_arch()?);
-    let versions = if installed {
+    let mut versions = if installed {
         get_installed_versions()?
     } else {
         get_online_versions(all, &Some(platform)).await?
@@ -48,16 +48,26 @@ pub async fn print_versions(all: bool, installed: bool) -> Result<(), Box<dyn st
     if versions.is_empty() {
         println!("No versions found.");
     } else {
-        println!("+------------------------------+");
-        println!("| Candidate | Vendor | Version |");
-        println!("|-----------|--------|---------|");
+        versions.sort_by(|v1, v2| if v1.candidate == v2.candidate {
+            if v1.vendor == v2.vendor {
+                v1.version.cmp(&v2.version)
+            } else {
+                v1.vendor.cmp(&v2.vendor)
+            }
+        } else {
+            v1.candidate.cmp(&v2.candidate)
+        });
+
+        println!("+---------------------------------------+");
+        println!("| Candidate | Vendor     | Version      |");
+        println!("|-----------|------------|--------------|");
         versions
             .into_iter()
             .for_each(|version| println!(
-                "| {:<9} | {:<6} | {:<7} |",
+                "| {:<9} | {:<10} | {:<12} |",
                 version.candidate, version.vendor, version.version
             ));
-        println!("+------------------------------+");
+        println!("+---------------------------------------+");
     }
     Ok(())
 }
