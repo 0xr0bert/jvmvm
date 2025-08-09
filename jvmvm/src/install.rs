@@ -48,8 +48,9 @@ impl std::fmt::Display for UnsupportedArchitecture {
 impl std::error::Error for UnsupportedArchitecture {}
 
 pub async fn get_version(candidate: &str, vendor: &str, platform: &str, version: &str) -> Result<Version, reqwest::Error> {
+    let url = std::env::var("JVMVM_API_URL").expect("JVMVM_API_URL must be set");
     let request_url = format!(
-        "http://127.0.0.1:8000/version/{candidate}/{vendor}/{platform}/{version}"
+        "{url}/version/{candidate}/{vendor}/{platform}/{version}"
     );
 
     reqwest::get(request_url)

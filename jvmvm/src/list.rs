@@ -14,8 +14,10 @@ pub async fn get_online_versions(all: bool, platform: &Option<String>) -> Result
         params.insert("platform", platform.to_string());
     }
 
+    let url = env::var("JVMVM_API_URL").expect("JVMVM_API_URL must be set");
+
     client
-        .get("http://127.0.0.1:8000/versions")
+        .get(format!("{url}/versions"))
         .query(&params)
         .send()
         .await?
