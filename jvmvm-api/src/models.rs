@@ -1,6 +1,5 @@
-use diesel::{prelude::Queryable, Selectable};
+use diesel::{Selectable, prelude::Queryable};
 use serde::{Deserialize, Serialize};
-
 
 #[derive(Debug, Deserialize, Serialize, Clone, Queryable, Selectable, PartialEq, Eq, Hash)]
 #[diesel(table_name = crate::schema::versions)]

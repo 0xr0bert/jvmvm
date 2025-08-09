@@ -1,15 +1,15 @@
-use clap::Parser;
 use crate::cli::{Cli, Commands};
 use crate::init::output_init;
 use crate::install::{get_arch, get_os, get_version, install_version};
 use crate::list::print_versions;
 use crate::r#use::get_use;
+use clap::Parser;
 
-mod install;
-mod r#use;
 mod cli;
 mod init;
+mod install;
 mod list;
+mod r#use;
 
 fn main() {
     match handle_cli() {
@@ -21,25 +21,35 @@ fn main() {
 }
 
 #[tokio::main]
-async fn handle_cli() -> Result<(), Box<dyn std::error::Error>>{
+async fn handle_cli() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
 
     match &cli.command {
-        Commands::Use { candidate, vendor, version } => {
+        Commands::Use {
+            candidate,
+            vendor,
+            version,
+        } => {
             get_use(candidate, vendor, version)?;
         }
-        Commands::Install { candidate, vendor, version, force } => {
-            let resp = get_version(candidate, vendor, &format!("{}-{}", get_os()?, get_arch()?), version).await?;
+        Commands::Install {
+            candidate,
+            vendor,
+            version,
+            force,
+        } => {
+            let resp = get_version(
+                candidate,
+                vendor,
+                &format!("{}-{}", get_os()?, get_arch()?),
+                version,
+            )
+            .await?;
             install_version(&resp, *force).await?;
         }
-        Commands::Init { shell } => {
-            output_init(shell)?
-        }
-        Commands::List { all, installed} => {
-            print_versions(*all, *installed).await?
-        }
+        Commands::Init { shell } => output_init(shell)?,
+        Commands::List { all, installed } => print_versions(*all, *installed).await?,
     }
 
     Ok(())
 }
-

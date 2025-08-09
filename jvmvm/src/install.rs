@@ -1,18 +1,23 @@
-use std::{env::{home_dir, temp_dir}, fs, io::ErrorKind, path::{Path, PathBuf}};
+use std::{
+    env::{home_dir, temp_dir},
+    fs,
+    io::ErrorKind,
+    path::{Path, PathBuf},
+};
 
 use colored::Colorize;
 use flate2::read::GzDecoder;
+use fs2::FileExt;
 use futures_util::StreamExt;
 use indicatif::{ProgressBar, ProgressStyle};
-use sha2::{Sha256, Digest};
-use tar::Archive;
-use std::fs::{File, OpenOptions};
+use jvmvm_api::models::Version;
+use sha2::{Digest, Sha256};
 use std::cmp::min;
 use std::fmt::Formatter;
-use std::io::{Seek, SeekFrom, Write};
+use std::fs::{File, OpenOptions};
 use std::io::Read;
-use fs2::FileExt;
-use jvmvm_api::models::Version;
+use std::io::{Seek, SeekFrom, Write};
+use tar::Archive;
 
 #[derive(Debug)]
 pub struct Sha256SumNotMatch;
@@ -47,19 +52,22 @@ impl std::fmt::Display for UnsupportedArchitecture {
 
 impl std::error::Error for UnsupportedArchitecture {}
 
-pub async fn get_version(candidate: &str, vendor: &str, platform: &str, version: &str) -> Result<Version, reqwest::Error> {
+pub async fn get_version(
+    candidate: &str,
+    vendor: &str,
+    platform: &str,
+    version: &str,
+) -> Result<Version, reqwest::Error> {
     let url = std::env::var("JVMVM_API_URL").expect("JVMVM_API_URL must be set");
-    let request_url = format!(
-        "{url}/version/{candidate}/{vendor}/{platform}/{version}"
-    );
+    let request_url = format!("{url}/version/{candidate}/{vendor}/{platform}/{version}");
 
-    reqwest::get(request_url)
-        .await?
-        .json::<Version>()
-        .await
+    reqwest::get(request_url).await?.json::<Version>().await
 }
 
-pub async fn install_version(version: &Version, force: bool) -> Result<(), Box<dyn std::error::Error>> {
+pub async fn install_version(
+    version: &Version,
+    force: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
     if !force && check_installed(version)? {
         eprintln!(
             "{} by {} version {} is already installed, use force flag to overwrite",
@@ -102,20 +110,14 @@ pub async fn install_version(version: &Version, force: bool) -> Result<(), Box<d
 
         pb.finish_with_message(format!("Downloaded {}", &version.url));
 
-        println!(
-            "{}",
-            "Verifying sha256sum".bold()
-        );
+        println!("{}", "Verifying sha256sum".bold());
 
         let hash = compute_sha256_hash_of_file(&tmpdir)?;
 
         if version.sha256sum.is_some() && &hash != version.sha256sum.as_ref().unwrap() {
             Err(Box::new(Sha256SumNotMatch {}))
         } else {
-            println!(
-                "{}",
-                "sha256sum OK".green()
-            );
+            println!("{}", "sha256sum OK".green());
             println!("{}", "Installing...".bold());
             extract_tar_gz(&tmpdir, &path)?;
             write_installed(version)?;
@@ -126,7 +128,10 @@ pub async fn install_version(version: &Version, force: bool) -> Result<(), Box<d
 }
 
 fn create_install_dir(version: &Version) -> Result<PathBuf, std::io::Error> {
-    let mut path = home_dir().ok_or(std::io::Error::new(ErrorKind::NotFound, "Not able to find home directory"))?;
+    let mut path = home_dir().ok_or(std::io::Error::new(
+        ErrorKind::NotFound,
+        "Not able to find home directory",
+    ))?;
     path.push(".jvmvm");
     path.push(&version.candidate);
     path.push(&version.vendor);
@@ -178,7 +183,6 @@ fn compute_sha256_hash_of_file(path: &Path) -> Result<String, std::io::Error> {
     Ok(format!("{:x}", hasher.finalize()))
 }
 
-
 #[allow(unreachable_code)]
 pub fn get_os() -> Result<String, Box<dyn std::error::Error>> {
     #[cfg(target_os = "windows")]
@@ -205,7 +209,10 @@ pub fn get_arch() -> Result<String, Box<dyn std::error::Error>> {
 }
 
 fn write_installed(version: &Version) -> Result<(), Box<dyn std::error::Error>> {
-    let mut path = home_dir().ok_or(std::io::Error::new(ErrorKind::NotFound, "Not able to find home directory"))?;
+    let mut path = home_dir().ok_or(std::io::Error::new(
+        ErrorKind::NotFound,
+        "Not able to find home directory",
+    ))?;
     path.push(".jvmvm");
     path.push("installed.json");
     let mut existing_installs: Vec<Version> = Vec::new();
@@ -242,7 +249,10 @@ fn write_installed(version: &Version) -> Result<(), Box<dyn std::error::Error>> 
 }
 
 pub fn check_installed(version: &Version) -> Result<bool, Box<dyn std::error::Error>> {
-    let mut path = home_dir().ok_or(std::io::Error::new(ErrorKind::NotFound, "Not able to find home directory"))?;
+    let mut path = home_dir().ok_or(std::io::Error::new(
+        ErrorKind::NotFound,
+        "Not able to find home directory",
+    ))?;
     path.push(".jvmvm");
     path.push("installed.json");
     match File::open(&path) {
@@ -251,7 +261,7 @@ pub fn check_installed(version: &Version) -> Result<bool, Box<dyn std::error::Er
             let existing_installs: Vec<Version> = serde_json::from_reader(&f)?;
             fs2::FileExt::unlock(&f)?;
             Ok(existing_installs.contains(version))
-        },
-        Err(_) => Ok(false)
+        }
+        Err(_) => Ok(false),
     }
 }

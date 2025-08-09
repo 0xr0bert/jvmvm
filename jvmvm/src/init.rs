@@ -5,7 +5,8 @@ pub fn output_init(shell: &Shell) -> Result<(), Box<dyn std::error::Error>> {
 
     match shell {
         Shell::Fish => {
-            println!(r#"
+            println!(
+                r#"
             printf "%s\n" \
 'function jvmvm' \
 '    if test "$argv[1]" = "use"' \
@@ -14,7 +15,8 @@ pub fn output_init(shell: &Shell) -> Result<(), Box<dyn std::error::Error>> {
 '        "{exe}" $argv' \
 '    end' \
 'end' | source
-            "#);
+            "#
+            );
         }
     }
 
@@ -23,5 +25,5 @@ pub fn output_init(shell: &Shell) -> Result<(), Box<dyn std::error::Error>> {
 
 #[derive(Copy, Clone, ValueEnum)]
 pub enum Shell {
-    Fish
+    Fish,
 }
