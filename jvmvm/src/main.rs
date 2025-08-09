@@ -3,12 +3,14 @@ use crate::init::output_init;
 use crate::install::{get_arch, get_os, get_version, install_version};
 use crate::list::print_versions;
 use crate::r#use::get_use;
+use crate::uninstall::uninstall;
 use clap::Parser;
 
 mod cli;
 mod init;
 mod install;
 mod list;
+mod uninstall;
 mod r#use;
 
 fn main() {
@@ -49,6 +51,11 @@ async fn handle_cli() -> Result<(), Box<dyn std::error::Error>> {
         }
         Commands::Init { shell } => output_init(shell)?,
         Commands::List { all, installed } => print_versions(*all, *installed).await?,
+        Commands::Uninstall {
+            candidate,
+            vendor,
+            version,
+        } => uninstall(candidate, vendor, version)?,
     }
 
     Ok(())

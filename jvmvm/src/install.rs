@@ -225,7 +225,7 @@ fn write_installed(version: &Version) -> Result<(), Box<dyn std::error::Error>> 
         .write(true)
         .read(true)
         .create(true)
-        .truncate(true)
+        .truncate(false)
         .open(&path)?;
 
     file.lock_exclusive()?;

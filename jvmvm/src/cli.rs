@@ -31,4 +31,9 @@ pub enum Commands {
         #[arg(short, long)]
         installed: bool,
     },
+    Uninstall {
+        candidate: String,
+        vendor: String,
+        version: String,
+    },
 }
