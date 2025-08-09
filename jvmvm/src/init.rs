@@ -11,10 +11,13 @@ pub fn output_init(shell: &Shell) -> Result<(), Box<dyn std::error::Error>> {
 'function jvmvm' \
 '    if test "$argv[1]" = "use"' \
 '        "{exe}" $argv | source' \
+'    else if test "$argv[1]" = "use-default"' \
+'        "{exe}" $argv | source' \
 '    else' \
 '        "{exe}" $argv' \
 '    end' \
 'end' | source
+            jvmvm use-default
             "#
             );
         }

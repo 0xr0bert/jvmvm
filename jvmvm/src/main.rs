@@ -1,4 +1,5 @@
 use crate::cli::{Cli, Commands};
+use crate::default::{set_default, use_defaults};
 use crate::init::output_init;
 use crate::install::{get_arch, get_os, get_version, install_version};
 use crate::list::print_versions;
@@ -7,6 +8,7 @@ use crate::uninstall::uninstall;
 use clap::Parser;
 
 mod cli;
+mod default;
 mod init;
 mod install;
 mod list;
@@ -56,6 +58,12 @@ async fn handle_cli() -> Result<(), Box<dyn std::error::Error>> {
             vendor,
             version,
         } => uninstall(candidate, vendor, version)?,
+        Commands::Default {
+            candidate,
+            vendor,
+            version,
+        } => set_default(candidate, vendor, version)?,
+        Commands::UseDefault => use_defaults()?,
     }
 
     Ok(())

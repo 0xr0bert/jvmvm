@@ -36,4 +36,10 @@ pub enum Commands {
         vendor: String,
         version: String,
     },
+    Default {
+        candidate: String,
+        vendor: String,
+        version: String,
+    },
+    UseDefault,
 }

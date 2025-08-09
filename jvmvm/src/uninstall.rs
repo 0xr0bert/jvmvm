@@ -1,5 +1,6 @@
 use fs2::FileExt;
 use jvmvm_api::models::Version;
+use std::collections::HashMap;
 use std::env::home_dir;
 use std::fs;
 use std::fs::{File, OpenOptions};
@@ -98,5 +99,51 @@ fn write_uninstalled(version: &Version) -> Result<(), Box<dyn std::error::Error>
     serde_json::to_writer(&file, &existing_installs)?;
     file.flush()?;
     fs2::FileExt::unlock(&file)?;
+
+    // Also remove from defaults.json if it points to this exact version
+    let mut defaults_dir = home_dir().ok_or(std::io::Error::new(
+        ErrorKind::NotFound,
+        "Not able to find home directory",
+    ))?;
+    defaults_dir.push(".jvmvm");
+
+    if !defaults_dir.exists() {
+        fs::create_dir_all(&defaults_dir)?;
+    }
+
+    let mut defaults_path = defaults_dir.clone();
+    defaults_path.push("default.json");
+
+    // If a directory exists at the file path, remove it
+    if defaults_path.exists() && defaults_path.is_dir() {
+        fs::remove_dir_all(&defaults_path)?;
+    }
+
+    let mut defaults_file = OpenOptions::new()
+        .write(true)
+        .read(true)
+        .create(true)
+        .truncate(false)
+        .open(&defaults_path)?;
+
+    defaults_file.lock_exclusive()?;
+
+    let mut defaults: HashMap<String, Version> = HashMap::new();
+    if defaults_file.metadata()?.len() > 0 {
+        defaults = serde_json::from_reader(&defaults_file)?;
+    }
+
+    // Remove default only if it points to the same version
+    if defaults.get(&version.candidate) == Some(version) {
+        defaults.remove(&version.candidate);
+    }
+
+    // Truncate and write updated defaults
+    defaults_file.set_len(0)?;
+    defaults_file.seek(SeekFrom::Start(0))?;
+    serde_json::to_writer(&defaults_file, &defaults)?;
+    defaults_file.flush()?;
+    fs2::FileExt::unlock(&defaults_file)?;
+
     Ok(())
 }
