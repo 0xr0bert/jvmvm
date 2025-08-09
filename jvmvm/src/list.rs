@@ -1,8 +1,11 @@
 use std::collections::HashMap;
+use std::env::home_dir;
+use std::fs::File;
+use std::io::ErrorKind;
 use jvmvm_api::models::Version;
 use crate::install::{get_arch, get_os};
 
-pub async fn get_versions(all: bool, platform: &Option<String>) -> Result<Vec<Version>, reqwest::Error> {
+pub async fn get_online_versions(all: bool, platform: &Option<String>) -> Result<Vec<Version>, reqwest::Error> {
     let client = reqwest::Client::new();
 
     let mut params = HashMap::new();
@@ -20,9 +23,28 @@ pub async fn get_versions(all: bool, platform: &Option<String>) -> Result<Vec<Ve
         .await
 }
 
-pub async fn print_versions(all: bool) -> Result<(), Box<dyn std::error::Error>> {
+pub fn get_installed_versions() -> Result<Vec<Version>, Box<dyn std::error::Error>> {
+    let mut path = home_dir().ok_or(std::io::Error::new(ErrorKind::NotFound, "Not able to find home directory"))?;
+    path.push(".jvmvm");
+    path.push("installed.json");
+    match File::open(&path) {
+        Ok(f) => {
+            fs2::FileExt::lock_shared(&f)?;
+            let existing_installs: Vec<Version> = serde_json::from_reader(&f)?;
+            fs2::FileExt::unlock(&f)?;
+            Ok(existing_installs)
+        },
+        Err(_) => Ok(Vec::new())
+    }
+}
+
+pub async fn print_versions(all: bool, installed: bool) -> Result<(), Box<dyn std::error::Error>> {
     let platform = format!("{}-{}", get_os()?, get_arch()?);
-    let versions = get_versions(all, &Some(platform)).await?;
+    let versions = if installed {
+        get_installed_versions()?
+    } else {
+        get_online_versions(all, &Some(platform)).await?
+    };
     if versions.is_empty() {
         println!("No versions found.");
     } else {

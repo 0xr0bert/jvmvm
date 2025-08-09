@@ -217,6 +217,7 @@ fn write_installed(version: &Version) -> Result<(), Box<dyn std::error::Error>> 
         .write(true)
         .read(true)
         .create(true)
+        .truncate(true)
         .open(&path)?;
 
     file.lock_exclusive()?;
@@ -230,7 +231,9 @@ fn write_installed(version: &Version) -> Result<(), Box<dyn std::error::Error>> 
     file.set_len(0)?;
     file.seek(SeekFrom::Start(0))?;
 
-    existing_installs.push(version.clone());
+    if !existing_installs.contains(version) {
+        existing_installs.push(version.clone());
+    }
     serde_json::to_writer(&file, &existing_installs)?;
     file.flush()?;
     fs2::FileExt::unlock(&file)?;

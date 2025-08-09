@@ -27,6 +27,8 @@ pub enum Commands {
     },
     List {
         #[arg(short, long)]
-        all: bool
+        all: bool,
+        #[arg(short, long)]
+        installed: bool
     }
 }

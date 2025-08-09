@@ -1,4 +1,3 @@
-use std::error::Error;
 use clap::Parser;
 use crate::cli::{Cli, Commands};
 use crate::init::output_init;
@@ -36,8 +35,8 @@ async fn handle_cli() -> Result<(), Box<dyn std::error::Error>>{
         Commands::Init { shell } => {
             output_init(shell)?
         }
-        Commands::List { all} => {
-            print_versions(*all).await?
+        Commands::List { all, installed} => {
+            print_versions(*all, *installed).await?
         }
     }
 
