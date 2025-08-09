@@ -1,8 +1,6 @@
-image: alpine/latest
+image: archlinux
 packages:
   - curl
-  - openssl-libs-static
-  - openssl-dev
 sources:
   - https://git.sr.ht/~ragreener1/jvmvm
 tasks:
